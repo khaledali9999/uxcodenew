@@ -248,5 +248,5 @@ makeCarousel({track:'worksSlider',prev:'wkPrev',next:'wkNext',play:'wkPlay',tabs
     tryImg(r.avatar,u=>{const a=q('.rv-av img');a.src=u;a.style.display='block'});
     tr.append(c);
   });
-  makeCarousel({track:'rvTrack',prev:'rvPrev',next:'rvNext',play:'rvPlay',delay:1000});
+  makeCarousel({track:'rvTrack',prev:'rvPrev',next:'rvNext',play:'rvPlay',delay:3000});
 })();
