@@ -1,6 +1,7 @@
 // Heroicons (outline) — path data
 const I={
 arrow:"M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18",
+arrowr:"M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3",
 code:"M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5",
 shield:"M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z",
 star:"M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z",
@@ -188,4 +189,42 @@ if(feat) G(feat,[feat,...feat.children],0,.09);
   };
   addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
   upd();
+})();
+
+
+/* ===== Swipe helper ===== */
+function onSwipe(el,next,prev){
+  let x0=null,y0=0;
+  el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY},{passive:true});
+  el.addEventListener('pointerup',e=>{
+    if(x0===null)return;
+    const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?next:prev)();
+  },{passive:true});
+  el.addEventListener('pointercancel',()=>{x0=null});
+}
+
+/* ===== Reviews: swipe ===== */
+onSwipe($('rvCard'),()=>go(cur+1),()=>go(cur-1));
+
+/* ===== Works slider ===== */
+(()=>{
+  const box=document.getElementById('worksSlider');if(!box)return;
+  const all=[...box.querySelectorAll('.proj')],dots=document.getElementById('wkNums');
+  let i=0;
+  const vis=()=>all.filter(p=>!p.classList.contains('hide'));
+  function show(n,replay){
+    const v=vis();if(!v.length)return;
+    i=(n+v.length)%v.length;
+    all.forEach(p=>p.classList.toggle('off',p!==v[i]));
+    dots.innerHTML='';
+    v.forEach((_,k)=>{const b=document.createElement('button');b.type='button';b.className='rv-num'+(k===i?' active':'');b.textContent=String(k+1).padStart(2,'0');b.setAttribute('aria-label','Project '+(k+1));b.onclick=()=>show(k,true);dots.append(b)});
+    document.getElementById('wkPrev').disabled=document.getElementById('wkNext').disabled=v.length<2;
+    if(replay&&v[i]._items){const els=[...v[i]._items];els.forEach(e=>e.classList.remove('in'));void v[i].offsetWidth;els.forEach(e=>e.classList.add('in'))}
+  }
+  document.getElementById('wkNext').onclick=()=>show(i+1,true);
+  document.getElementById('wkPrev').onclick=()=>show(i-1,true);
+  onSwipe(box,()=>show(i+1,true),()=>show(i-1,true));
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>show(0,false)));
+  show(0,false);
 })();
