@@ -50,35 +50,7 @@ function tryImg(path,ok,fail){
     im.onload=()=>{_imgCache[path]=u;ok(u)};im.onerror=next;im.src=u;
   })();
 }
-const $=id=>document.getElementById(id),nums=$('rvNums');let cur=0,timer;
-R.forEach((_,i)=>{const b=document.createElement('button');b.className='rv-num';b.textContent=String(i+1).padStart(2,'0');b.onclick=()=>go(i);nums.append(b)});
-function go(n){
-  cur=(n+R.length)%R.length;const r=R[cur];
-  if($('rvQuote'))$('rvQuote').innerHTML=r.q;
-  const sh=$('rvShot'),wrap=$('rvShotWrap'),qt=$('rvQuote');
-  // مفيش حاجة تظهر لحد ما نعرف فيه صورة ولا لأ (عشان النص ميلمعش قبل الصورة)
-  wrap.classList.add('hidden');qt.classList.add('hidden');$('rvLabel').classList.add('hidden');$('rvStars').classList.add('hidden');$('rvStars').classList.remove('flex');
-  tryImg(r.shot,u=>{
-    if(R[cur]!==r)return;
-    sh.src=u;wrap.classList.remove('hidden');$('rvLabel').classList.remove('hidden');$('rvStars').classList.remove('hidden');$('rvStars').classList.add('flex');
-  },()=>{
-    if(R[cur]!==r)return;
-    qt.classList.remove('hidden');
-  });
-  if($('rvName'))$('rvName').textContent=r.name;
-  if($('rvRole'))$('rvRole').textContent=r.role;
-  if($('rvInit'))$('rvInit').textContent=r.name.trim()[0];
-  if($('rvAvatar')){const av=$('rvAvatar');av.style.display='none';tryImg(r.avatar,u=>{av.src=u;av.style.display='block'})}
-  if($('rvImg'))$('rvImg').src=r.img;
-  if($('rvBadge'))$('rvBadge').textContent=r.badge;
-  if($('rvTitle'))$('rvTitle').textContent=r.title;
-  if($('rvTags'))$('rvTags').innerHTML=r.tags.map(t=>`<span class="rv-tag">${t}</span>`).join('');
-  nums.querySelectorAll('.rv-num').forEach((b,i)=>b.classList.toggle('active',i===cur));
-  document.querySelectorAll('.rv-fade').forEach((e,i)=>{e.style.animationDelay=(i*.12)+'s';e.classList.remove('go');void e.offsetWidth;e.classList.add('go')});
-  clearInterval(timer);timer=setInterval(()=>go(cur+1),7000);
-}
-$('rvNext').onclick=()=>go(cur+1);$('rvPrev').onclick=()=>go(cur-1);
-go(0);
+const $=id=>document.getElementById(id);
 
 /* ===== Smooth staggered reveal ===== */
 (()=>{
@@ -204,18 +176,16 @@ function onSwipe(el,next,prev){
   el.addEventListener('pointercancel',()=>{x0=null});
 }
 
-/* ===== Reviews: swipe ===== */
-onSwipe($('rvCard'),()=>go(cur+1),()=>go(cur-1));
 
 /* ===== Works carousel (autoplay + drag + arrows + pause) ===== */
-(()=>{
-  const tr=document.getElementById('worksSlider');if(!tr)return;
-  const prevB=document.getElementById('wkPrev'),nextB=document.getElementById('wkNext'),playB=document.getElementById('wkPlay');
-  const txt=document.getElementById('wkPlayTxt'),ico=document.getElementById('wkPlayIco');
+function makeCarousel(o){
+  const tr=document.getElementById(o.track);if(!tr)return;
+  const prevB=document.getElementById(o.prev),nextB=document.getElementById(o.next),playB=document.getElementById(o.play);
+  const txt=document.getElementById(o.play+'Txt'),ico=document.getElementById(o.play+'Ico');
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const DELAY=3500;
+  const DELAY=o.delay||3500;
   let timer=null,userPaused=reduce,hover=false;
-  const cards=()=>[...tr.querySelectorAll('.wk-card')].filter(c=>!c.classList.contains('hide')&&c.style.display!=='none');
+  const cards=()=>[...tr.children].filter(c=>!c.classList.contains('hide')&&c.style.display!=='none');
   const sign=()=>getComputedStyle(tr).direction==='rtl'?-1:1;
   const pos=()=>Math.abs(tr.scrollLeft);
   const maxPos=()=>tr.scrollWidth-tr.clientWidth;
@@ -258,7 +228,25 @@ onSwipe($('rvCard'),()=>go(cur+1),()=>go(cur-1));
   tr.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
   tr.addEventListener('dragstart',e=>e.preventDefault());
   // filters: jump back to the start
-  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{tr.scrollTo({left:0});start()}));
+  if(o.tabs)document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{tr.scrollTo({left:0});start()}));
   document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
   label();start();
+  return{restart:start};
+}
+makeCarousel({track:'worksSlider',prev:'wkPrev',next:'wkNext',play:'wkPlay',tabs:true});
+
+/* ===== Reviews carousel ===== */
+(()=>{
+  const tr=$('rvTrack');if(!tr)return;
+  R.forEach(r=>{
+    const c=document.createElement('article');c.className='rv-card';
+    c.innerHTML=`<div class="rv-shotwrap" hidden><div class="rv-phone"><img alt="" draggable="false" loading="lazy"></div></div>
+<div class="rv-main"><div class="rv-stars" hidden>★★★★★</div><p class="rv-lbl" hidden>رسالة حقيقية من العميل على واتساب</p><p class="rv-q" hidden>${r.q}</p>
+<div class="rv-who"><div class="rv-av"><span>${r.name.trim()[0]}</span><img alt="" draggable="false" style="display:none"></div><div><p class="rv-name">${r.name}</p><p class="rv-role">${r.role}</p></div></div></div>`;
+    const q=s=>c.querySelector(s);
+    tryImg(r.shot,u=>{q('.rv-phone img').src=u;q('.rv-shotwrap').hidden=false;q('.rv-stars').hidden=false;q('.rv-lbl').hidden=false},()=>{q('.rv-q').hidden=false});
+    tryImg(r.avatar,u=>{const a=q('.rv-av img');a.src=u;a.style.display='block'});
+    tr.append(c);
+  });
+  makeCarousel({track:'rvTrack',prev:'rvPrev',next:'rvNext',play:'rvPlay',delay:5000});
 })();
