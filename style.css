@@ -160,3 +160,18 @@ header.scrolled{box-shadow:0 8px 24px -16px rgba(120,70,40,.35)}
 .faq2-item[open] .faq2-ic{background:var(--o);border-color:var(--o)}
 .faq2-item[open] .faq2-chev{color:#fff;transform:rotate(-90deg)}
 .faq2-a{padding:0 1.3rem 1.2rem;font-size:12.5px;line-height:2;color:var(--mute)}
+
+/* Hero browser-frame video */
+.hero-browser{background:#E85D26;border-radius:28px;padding:10px;box-shadow:0 30px 60px -25px rgba(232,93,38,.55);transform:rotate(0deg)}
+.hb-bar{display:flex;align-items:center;gap:12px;background:#2a160d;border-radius:18px 18px 0 0;padding:10px 14px;position:relative}
+.hb-dots{display:flex;gap:6px;flex:none}
+.hb-dots i{width:9px;height:9px;border-radius:50%;background:#ff6a3c;display:block}
+.hb-dots i:nth-child(2){background:#ffb08f}
+.hb-dots i:nth-child(3){background:#fff}
+.hb-url{flex:1;max-width:62%;margin:0 auto;text-align:center;background:#4a2c1d;color:#fff;font:500 11px/1 'IBM Plex Sans Arabic',sans-serif;padding:7px 12px;border-radius:999px;position:relative;left:-14px}
+.hb-video{display:block;width:100%;aspect-ratio:1280/586;object-fit:cover;background:#fffaf6;border-radius:0 0 18px 18px}
+@media (prefers-reduced-motion:reduce){.hb-video{animation:none}}
+
+/* Works slider */
+.proj.off{display:none}
+#wkPrev:disabled,#wkNext:disabled{opacity:.35;cursor:default}
